@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipCuan.ai — Web Auto Clipper YouTube & Video SaaS</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">✂️</div>
+        <div>
+          <div class="brand-name">ClipCuan<span>.ai</span></div>
+          <div class="brand-tag">Auto Clipper YouTube → TikTok / Reels / Shorts</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Menu utama">
+        <button class="nav-tab active" data-view="studio">Studio Clipper</button>
+        <button class="nav-tab" data-view="pricing">Harga & Top-Up</button>
+        <button class="nav-tab" data-view="owner">Dashboard Owner</button>
+      </nav>
+
+      <div class="account-bar">
+        <span id="planBadge" class="badge badge-plan">Starter Gratis</span>
+        <div class="credit-pill">
+          <span>⚡</span>
+          <strong id="creditCount">0</strong>
+          <span>Kredit</span>
+        </div>
+        <button id="openTopupBtn" class="btn btn-sm btn-primary">+ Top-Up</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- STUDIO VIEW -->
+    <section id="view-studio" class="view active">
+      <div class="hero-banner">
+        <div>
+          <span class="pill-tag">1 Link YouTube → Banyak Klip Siap FYP</span>
+          <h1>Ubah Video Panjang Jadi Klip Pendek Otomatis</h1>
+          <p>Tempel link YouTube atau upload video. Sistem memilih momen hook terbaik, memotong durasi otomatis, menyiapkan rasio 9:16, dan menagih <strong>5 Kredit</strong> per proses.</p>
+        </div>
+        <div class="engine-status-card" id="engineStatusCard">
+          <div class="engine-title">Status Engine Server</div>
+          <div class="engine-pills">
+            <span id="statusYtDlp" class="engine-pill">yt-dlp: cek...</span>
+            <span id="statusFfmpeg" class="engine-pill">ffmpeg: cek...</span>
+          </div>
+          <div id="engineHint" class="engine-hint">Memeriksa ketersediaan renderer...</div>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Input Panel -->
+        <div class="card input-card">
+          <div class="source-switch">
+            <button class="source-btn active" data-source="youtube">Link YouTube</button>
+            <button class="source-btn" data-source="upload">Upload Video Lokal</button>
+          </div>
+
+          <!-- YouTube Source -->
+          <div id="panel-youtube" class="source-panel active">
+            <label class="field-label" for="youtubeUrlInput">URL Video YouTube</label>
+            <div class="input-row">
+              <input
+                id="youtubeUrlInput"
+                type="url"
+                placeholder="https://www.youtube.com/watch?v=..."
+                autocomplete="off"
+              />
+              <button id="checkYoutubeBtn" class="btn btn-secondary" type="button">Cek Video</button>
+            </div>
+            <div class="quick-samples">
+              <span>Contoh cepat:</span>
+              <button type="button" class="sample-link" data-url="https://www.youtube.com/watch?v=dQw4w9WgXcQ">Sample Musik</button>
+              <button type="button" class="sample-link" data-url="https://www.youtube.com/watch?v=jNQXAC9IVRw">First YouTube Video</button>
+            </div>
+
+            <div id="youtubePreviewBox" class="video-meta-box hidden">
+              <img id="ytThumb" src="" alt="Thumbnail video" />
+              <div class="video-meta-info">
+                <div id="ytTitle" class="video-meta-title">-</div>
+                <div id="ytAuthor" class="video-meta-sub">-</div>
+                <div id="ytDuration" class="video-meta-badge">Estimasi durasi: -</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload Source -->
+          <div id="panel-upload" class="source-panel">
+            <label class="field-label">Upload File Video (MP4 / WebM / MOV)</label>
+            <div id="dropZone" class="drop-zone">
+              <input id="videoFileInput" type="file" accept="video/*" hidden />
+              <div class="drop-icon">🎬</div>
+              <div class="drop-text">Klik atau tarik video ke sini</div>
+              <div class="drop-sub">Bisa dipotong langsung di browser atau via FFmpeg server</div>
+            </div>
+            <div id="uploadPreviewBox" class="video-meta-box hidden">
+              <div class="video-meta-info">
+                <div id="uploadTitle" class="video-meta-title">-</div>
+                <div id="uploadMeta" class="video-meta-sub">-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clipper Settings -->
+          <div class="settings-grid">
+            <div>
+              <label class="field-label" for="aspectRatioSelect">Rasio Video</label>
+              <select id="aspectRatioSelect">
+                <option value="9:16">9:16 Vertikal (TikTok / Reels / Shorts)</option>
+                <option value="1:1">1:1 Persegi (IG Feed / FB)</option>
+                <option value="16:9">16:9 Landscape (YouTube)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="clipLengthSelect">Durasi per Klip</label>
+              <select id="clipLengthSelect">
+                <option value="short">Pendek (15 - 28 detik)</option>
+                <option value="medium" selected>Ideal Viral (30 - 50 detik)</option>
+                <option value="long">Storytelling (55 - 85 detik)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="styleSelect">Gaya & Hook AI</label>
+              <select id="styleSelect">
+                <option value="Podcast">Podcast & Talkshow</option>
+                <option value="Gaming">Gaming & Highlights</option>
+                <option value="Edukasi">Edukasi & Tutorial</option>
+                <option value="Motivasi">Motivasi & Bisnis</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="framingSelect">Mode Framing</label>
+              <select id="framingSelect">
+                <option value="blur_fit" selected>Blur Background (Anti Kepotong)</option>
+                <option value="smart_center">Full Screen Center Crop</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="captionStyleSelect">Auto Caption Burn-In</label>
+              <select id="captionStyleSelect">
+                <option value="hormozi" selected>Viral Bold Kuning</option>
+                <option value="clean">Clean Subtitle Putih</option>
+                <option value="none">Tanpa Caption</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="clipCountSelect">Jumlah Klip</label>
+              <select id="clipCountSelect">
+                <option value="0" selected>Otomatis (Sesuai Paket)</option>
+                <option value="3">3 Klip Terbaik</option>
+                <option value="5">5 Klip Terbaik</option>
+                <option value="8">8 Klip Terbaik</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="studioAlert" class="alert hidden"></div>
+
+          <button id="generateBtn" class="btn btn-primary btn-lg btn-block" type="button">
+            ✨ Buat Auto-Clip Sekarang (5 Kredit)
+          </button>
+        </div>
+
+        <!-- Active Job & Clips Output -->
+        <div class="card output-card">
+          <div class="card-header-row">
+            <div>
+              <h2>Hasil Auto-Clip</h2>
+              <div id="analysisSummaryText" class="muted-text"></div>
+            </div>
+            <div class="header-actions-row">
+              <a id="openSharePageBtn" class="btn btn-sm btn-secondary hidden" href="#" target="_blank" rel="noopener noreferrer">🌐 Halaman Download</a>
+              <button id="copyShareLinkBtn" class="btn btn-sm btn-secondary hidden" type="button">🔗 Salin Link Download</button>
+              <a id="downloadAllBtn" class="btn btn-sm btn-primary hidden" href="#">📦 Download Semua (.zip)</a>
+              <span id="activeJobBadge" class="badge">Siap memproses</span>
+            </div>
+          </div>
+
+          <div id="shareBanner" class="share-banner hidden">
+            <div>
+              <strong>Link Download Kamu Siap Dibagikan!</strong>
+              <div id="shareLinkPreview" class="muted-text">-</div>
+            </div>
+            <button id="copyShareBannerBtn" class="btn btn-sm btn-primary" type="button">📋 Salin Link</button>
+          </div>
+
+          <div id="progressContainer" class="progress-wrap hidden">
+            <div class="progress-top">
+              <span id="progressText">Memproses...</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="stage-pills" id="stagePills">
+              <span class="stage-pill" data-min="10">1. Transkrip</span>
+              <span class="stage-pill" data-min="20">2. Unduh Video</span>
+              <span class="stage-pill" data-min="48">3. Analisis AI</span>
+              <span class="stage-pill" data-min="58">4. Render MP4</span>
+            </div>
+          </div>
+
+          <div id="emptyClipsState" class="empty-state">
+            <div class="empty-icon">🚀</div>
+            <h3>Belum ada klip yang dipilih</h3>
+            <p>Masukkan link YouTube atau upload video di sebelah kiri untuk menghasilkan beberapa klip pendek lengkap dengan hook viral & timestamp.</p>
+          </div>
+
+          <div id="clipsGrid" class="clips-grid"></div>
+        </div>
+      </div>
+
+      <!-- Job History -->
+      <div class="card history-card">
+        <div class="card-header-row">
+          <h2>Riwayat Proyek Auto-Clip</h2>
+          <span class="muted-text">Klik proyek untuk membuka kembali hasil klip</span>
+        </div>
+        <div id="jobsHistoryList" class="jobs-list"></div>
+      </div>
+    </section>
+
+    <!-- PRICING & TOPUP VIEW -->
+    <section id="view-pricing" class="view">
+      <div class="section-head">
+        <h2>Paket Langganan & Top-Up Kredit</h2>
+        <p>Pembayaran mudah & langsung dikonfirmasi via WhatsApp Admin <strong id="pricingWaNumber">089505823008</strong> (QRIS, Transfer Bank, DANA, GoPay).</p>
+      </div>
+
+      <h3 class="sub-heading">1. Paket Langganan Bulanan</h3>
+      <div id="plansGrid" class="pricing-grid"></div>
+
+      <h3 class="sub-heading">2. Top-Up Kredit Instan</h3>
+      <div id="packsGrid" class="packs-grid"></div>
+    </section>
+
+    <!-- OWNER REVENUE VIEW -->
+    <section id="view-owner" class="view">
+      <div class="section-head">
+        <h2>Dashboard Owner & Konfirmasi Pembayaran WA</h2>
+        <p>Pantau pemasukan & konfirmasi order WhatsApp masuk ke nomor admin <strong id="ownerWaNumber">089505823008</strong> untuk otomatis mengaktifkan paket & kredit pembeli.</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">Total Pendapatan</div>
+          <div id="kpiRevenue" class="kpi-value">Rp 0</div>
+          <div class="kpi-sub">Dari order status PAID</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Order Lunas</div>
+          <div id="kpiOrders" class="kpi-value">0</div>
+          <div class="kpi-sub">Menunggu konfirmasi: <strong id="kpiPendingWa">0</strong></div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Total Video Diproses</div>
+          <div id="kpiJobs" class="kpi-value">0</div>
+          <div class="kpi-sub">Job auto-clip di database</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">WA Pembayaran Aktif</div>
+          <div class="kpi-value" style="font-size:1.3rem" id="kpiWaCard">089505823008</div>
+          <div class="kpi-sub">Konfirmasi instan di bawah</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px" id="pendingWaCard">
+        <div class="card-header-row">
+          <h3>Antrean Pembayaran WhatsApp (Menunggu Konfirmasi)</h3>
+          <span id="pendingWaBadge" class="badge">0 Pending</span>
+        </div>
+        <div id="pendingWaList" class="pending-wa-list"></div>
+      </div>
+
+      <div class="owner-grid">
+        <div class="card">
+          <h3>Riwayat Transaksi & Pemakaian Kredit</h3>
+          <div class="table-wrap">
+            <table class="tx-table">
+              <thead>
+                <tr>
+                  <th>Invoice & Deskripsi</th>
+                  <th>Metode</th>
+                  <th>Kredit</th>
+                  <th>Nominal</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card roadmap-card">
+          <h3>Alur Pembayaran WhatsApp (089505823008)</h3>
+          <ul class="checklist">
+            <li>
+              <strong>1. User Pilih Paket / Top-Up:</strong>
+              <span>Sistem membuat kode invoice unik (<code>INV-XXXXXX</code>) dan format pesan order otomatis.</span>
+            </li>
+            <li>
+              <strong>2. User Klik Bayar via WhatsApp:</strong>
+              <span>Otomatis membuka chat ke <code>wa.me/6289505823008</code> berisi detail invoice, produk, & nominal pembayaran.</span>
+            </li>
+            <li>
+              <strong>3. Owner Konfirmasi di Dashboard:</strong>
+              <span>Setelah pembeli kirim bukti transfer / QRIS di WA, klik <strong>Konfirmasi Lunas</strong> di atas agar paket & kredit aktif otomatis.</span>
+            </li>
+            <li>
+              <strong>4. Siap Integrasi Gateway Otomatis:</strong>
+              <span>Bisa ditambah Midtrans Snap / Xendit QRIS kapan saja di endpoint <code>/api/billing/checkout</code>.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CLIP PLAYER MODAL -->
+  <div id="clipModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="closeClipModalBg"></div>
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalClipTitle">Preview Klip</h3>
+          <div id="modalClipMeta" class="muted-text">-</div>
+        </div>
+        <button id="closeClipModalBtn" class="btn-icon" type="button">✕</button>
+      </div>
+      <div id="modalPlayerArea" class="modal-player-area"></div>
+      <div class="modal-footer-info">
+        <div id="modalCaptionBox" class="caption-box"></div>
+        <div id="modalEditorBox" class="clip-editor-box hidden">
+          <div class="editor-grid">
+            <div>
+              <label class="field-label" for="editClipStart">Mulai (detik)</label>
+              <input id="editClipStart" type="number" min="0" step="1" />
+            </div>
+            <div>
+              <label class="field-label" for="editClipEnd">Selesai (detik)</label>
+              <input id="editClipEnd" type="number" min="3" step="1" />
+            </div>
+            <div>
+              <label class="field-label" for="editClipFraming">Framing</label>
+              <select id="editClipFraming">
+                <option value="blur_fit">Blur Background</option>
+                <option value="smart_center">Full Center Crop</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="editClipCaptionStyle">Caption</label>
+              <select id="editClipCaptionStyle">
+                <option value="hormozi">Viral Bold Kuning</option>
+                <option value="clean">Clean Putih</option>
+                <option value="none">Tanpa Caption</option>
+              </select>
+            </div>
+          </div>
+          <div class="editor-row-wide">
+            <label class="field-label" for="editClipTitle">Judul / Hook Overlay</label>
+            <input id="editClipTitle" type="text" maxlength="80" />
+          </div>
+          <div class="editor-actions-row">
+            <button id="rerenderClipBtn" class="btn btn-primary btn-sm" type="button">✂️ Terapkan & Render Ulang Klip</button>
+            <span id="rerenderStatus" class="muted-text"></span>
+          </div>
+        </div>
+        <div id="modalActions" class="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkoutModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="closeCheckoutBg"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Pembayaran via WhatsApp</h3>
+        <button id="closeCheckoutBtn" class="btn-icon" type="button">✕</button>
+      </div>
+      <div class="checkout-summary">
+        <div id="checkoutItemName" class="checkout-name">-</div>
+        <div id="checkoutItemPrice" class="checkout-price">Rp 0</div>
+      </div>
+
+      <div id="checkoutStepForm">
+        <div class="checkout-fields">
+          <div>
+            <label class="field-label" for="buyerNameInput">Nama Kamu</label>
+            <input id="buyerNameInput" type="text" placeholder="Contoh: Budi / StudioKlip" />
+          </div>
+          <div>
+            <label class="field-label" for="buyerContactInput">No. WhatsApp / Email Kamu</label>
+            <input id="buyerContactInput" type="text" placeholder="Contoh: 0812xxxx / email@gmail.com" />
+          </div>
+          <div>
+            <label class="field-label" for="paymentMethodSelect">Metode Transfer / Pembayaran</label>
+            <select id="paymentMethodSelect">
+              <option value="WA_QRIS">QRIS via WhatsApp (089505823008)</option>
+              <option value="WA_DANA_GOPAY">DANA / GoPay / OVO via WA</option>
+              <option value="WA_BANK_TRANSFER">Transfer Bank (BCA / BRI / Mandiri) via WA</option>
+            </select>
+          </div>
+        </div>
+        <p class="checkout-note">Setelah membuat invoice, Anda langsung diarahkan ke WhatsApp Admin <strong>089505823008</strong> untuk pembayaran & aktivasi cepat.</p>
+        <div class="checkout-btn-stack">
+          <button id="confirmCheckoutBtn" class="btn btn-primary btn-block" type="button">
+            💬 Buat Invoice & Bayar via WhatsApp
+          </button>
+          <button id="instantDemoBtn" class="btn btn-secondary btn-sm btn-block" type="button">
+            ⚡ Simulasi Lunas Instan (Untuk Tes Lokal)
+          </button>
+        </div>
+      </div>
+
+      <div id="checkoutStepWa" class="hidden">
+        <div class="wa-invoice-box">
+          <div class="wa-inv-row"><span>Kode Invoice</span><strong id="waInvoiceCode">INV-000000</strong></div>
+          <div class="wa-inv-row"><span>Status</span><span class="badge badge-warn">Menunggu Konfirmasi WA</span></div>
+          <div class="wa-inv-row"><span>WA Admin</span><strong id="waAdminDisplay">089505823008</strong></div>
+        </div>
+        <div class="checkout-btn-stack" style="margin-top:12px">
+          <a id="openWaChatBtn" class="btn btn-wa btn-block" href="#" target="_blank" rel="noopener noreferrer">
+            💬 Kirim Order & Bayar ke WA 089505823008
+          </a>
+          <div class="wa-copy-row">
+            <button id="copyWaNumberBtn" class="btn btn-secondary btn-sm" type="button" style="flex:1">📋 Salin No. WA</button>
+            <button id="copyWaMsgBtn" class="btn btn-secondary btn-sm" type="button" style="flex:1">📋 Salin Pesan Order</button>
+          </div>
+          <button id="goOwnerConfirmBtn" class="btn btn-secondary btn-sm btn-block" type="button">
+            👑 Buka Dashboard Owner untuk Konfirmasi Lunas
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
